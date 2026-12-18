@@ -5,7 +5,12 @@
       "cc": "optional-copy@example.com",
       "contact": "Client Contact",
       "name": "Client Company",
-      "folder": "ClientFolder"
+      "folder": "ClientFolder",
+      "ugreen_share_link": "https://ug.link/example/filemgr/share-download/?id=folder_share_id",
+      "enabled": true,
+      "exclude_dirs": [
+        "Mac mini Openclaw backup"
+      ]
     }
   },
   "settings": {
@@ -16,6 +21,7 @@
     "smtp_port": 465,
     "sender_email": "your_email@example.com",
     "link_expiry_days": 7,
-    "auto_cleanup_after_download": true
+    "auto_cleanup_after_download": true,
+    "ugreen_link_template": "https://your-ugreen-share.example/download/{quoted_relative_path}"
   }
 }

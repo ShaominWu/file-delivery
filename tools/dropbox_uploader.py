@@ -3,7 +3,7 @@ Dropbox 上传模块 - 小豆豆文件传送系统
 """
 import os
 import dropbox
-from dropbox.files import WriteMode
+from dropbox.files import CommitInfo, UploadSessionCursor, WriteMode
 from dropbox.sharing import SharedLinkSettings, RequestedVisibility
 
 
@@ -117,13 +117,30 @@ class DropboxUploader:
                         dropbox_path,
                         mode=WriteMode('overwrite')
                     )
-                else:  # 大文件用分块上传
-                    # 简单起见，先不支持大文件分块上传
-                    result = self.dbx.files_upload(
-                        f.read(),
-                        dropbox_path,
-                        mode=WriteMode('overwrite')
-                    )
+                else:  # 大文件用分块上传，避免一次读取和网络写入超时
+                    chunk_size = 8 * 1024 * 1024
+                    first_chunk = f.read(chunk_size)
+                    session = self.dbx.files_upload_session_start(first_chunk)
+                    offset = len(first_chunk)
+
+                    while offset < file_size:
+                        chunk = f.read(chunk_size)
+                        cursor = UploadSessionCursor(
+                            session_id=session.session_id,
+                            offset=offset
+                        )
+                        if offset + len(chunk) >= file_size:
+                            result = self.dbx.files_upload_session_finish(
+                                chunk,
+                                cursor,
+                                CommitInfo(
+                                    path=dropbox_path,
+                                    mode=WriteMode('overwrite')
+                                )
+                            )
+                        else:
+                            self.dbx.files_upload_session_append_v2(chunk, cursor)
+                        offset += len(chunk)
 
             return result.id, None
 

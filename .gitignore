@@ -29,3 +29,8 @@ desktop.ini
 # Local sync artifacts
 #SyncVersion/
 .stfolder*
+
+staging/
+tools/.env.*
+!tools/.env.example
+*.bak*
